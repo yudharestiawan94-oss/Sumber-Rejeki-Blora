@@ -588,6 +588,10 @@
       </div>
 
       <div class="header-actions">
+        <button id="btn-sync" type="button" class="pill-btn pill-glass" style="color:#0f172a;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Sinkronkan</span>
+        </button>
         <button id="btn-print-pdf" type="button" class="pill-btn pill-violet">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
           <span>Cetak PDF</span>
@@ -682,9 +686,12 @@
         <div class="panel-header">
           <h2 class="panel-title">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
-            Input Transaksi Baru
+            <span id="form-title">Input Transaksi Baru</span>
           </h2>
-          <button id="btn-reset-form" type="button" class="link-btn">Reset Pilihan</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btn-cancel-edit" type="button" class="link-btn hidden" style="color:#be123c;">Batal Edit</button>
+            <button id="btn-reset-form" type="button" class="link-btn">Reset Pilihan</button>
+          </div>
         </div>
 
         <form id="tx-form" class="form-stack">
@@ -749,7 +756,7 @@
 
           <button type="submit" class="btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>Simpan Transaksi</span>
+            <span id="submit-label">Simpan Transaksi</span>
           </button>
         </form>
       </section>
@@ -851,7 +858,7 @@
     ];
 
     const STORAGE_KEY = 'kansai_transactions_v1';
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzd44e0PCKpXfFkvRunp89M5CuGlix0ghWvvPkOgm0WIfQ3tfSzANr62yTdapEqFzdtsw/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwkuyczpDTzP_Q-VJAeHvpgoskbdbBOoY2MtcsUGxyl8AgLJ_XuZR6itgNIKLGNdluy/exec';
 
     const state = {
       activeCategory: 'Semua',
@@ -860,6 +867,7 @@
       selectedBase: null,
       transactions: [],
       filters: { search: '', base: '', date: '' },
+      editingId: null,
       pendingConfirmAction: null
     };
 
@@ -888,19 +896,62 @@
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
-    function loadTransactions() {
+    function syncToSheets(payload, successMsg) {
+      if (isAppsScript()) {
+        const runner = google.script.run
+          .withSuccessHandler(() => showToast(successMsg))
+          .withFailureHandler(err => showToast('Gagal sinkron: ' + (err.message || err), 'error'));
+        if (payload.action === 'update') runner.updateTransaksi(payload);
+        else if (payload.action === 'delete') runner.hapusTransaksi(payload.id);
+        else if (payload.action === 'clear') runner.hapusSemuaTransaksi();
+        else runner.simpanTransaksi(payload);
+        return;
+      }
+      fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(() => showToast(successMsg))
+        .catch(() => showToast('Tersimpan lokal (mode offline).', 'info'));
+    }
+
+    function syncFromSheets(showFeedback = false) {
       if (isAppsScript()) {
         google.script.run
           .withSuccessHandler(rows => {
             if (Array.isArray(rows)) {
               state.transactions = rows.map((r, i) => ({ ...r, id: r.id || ('gs_' + i + '_' + Date.now()) }));
+              saveTransactions();
               updateKPIs();
               renderTransactions();
+              if (showFeedback) showToast('Data tersinkron dengan Google Sheets!');
             }
+          })
+          .withFailureHandler(() => {
+            if (showFeedback) showToast('Gagal menarik data dari Sheets.', 'error');
           })
           .ambilSemuaTransaksi();
         return;
       }
+      fetch(WEB_APP_URL + '?action=list')
+        .then(res => res.json())
+        .then(json => {
+          if (json && json.status === 'success' && Array.isArray(json.data)) {
+            state.transactions = json.data;
+            saveTransactions();
+            updateKPIs();
+            renderTransactions();
+            if (showFeedback) showToast('Data tersinkron dengan Google Sheets!');
+          }
+        })
+        .catch(() => {
+          if (showFeedback) showToast('Tidak dapat terhubung ke Google Sheets (cek Deploy -> Anyone).', 'info');
+        });
+    }
+
+    function loadTransactions() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -910,6 +961,7 @@
       } catch (e) {
         state.transactions = [];
       }
+      syncFromSheets(false);
     }
 
     function saveTransactions() {
@@ -1098,6 +1150,9 @@
               <div class="tx-sub">${tx.subtotal > 0 ? formatRupiah(tx.subtotal) : '-'}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit Transaksi" class="icon-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </button>
               <button type="button" data-action="duplicate" data-id="${escapeHtml(tx.id)}" title="Duplikat ke Form" class="icon-btn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
               </button>
@@ -1136,7 +1191,15 @@
       showToast('File CSV berhasil diunduh!');
     }
 
+    function exitEditMode() {
+      state.editingId = null;
+      document.getElementById('form-title').textContent = 'Input Transaksi Baru';
+      document.getElementById('submit-label').textContent = 'Simpan Transaksi';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+    }
+
     function resetFormSelections() {
+      exitEditMode();
       state.selectedVariant = null;
       state.selectedSize = null;
       state.selectedBase = null;
@@ -1281,6 +1344,8 @@
       });
 
       document.getElementById('btn-reset-form').addEventListener('click', resetFormSelections);
+      document.getElementById('btn-cancel-edit').addEventListener('click', resetFormSelections);
+      document.getElementById('btn-sync').addEventListener('click', () => syncFromSheets(true));
 
       document.getElementById('tx-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -1301,8 +1366,9 @@
         const toko = document.getElementById('report-toko').value.trim() || '-';
         const periode = `${document.getElementById('report-month').value} ${document.getElementById('report-year').value}`;
 
-        const newTx = {
-          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        const isEdit = Boolean(state.editingId);
+        const txObj = {
+          id: isEdit ? state.editingId : ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
           sc,
           toko,
           periode,
@@ -1319,27 +1385,22 @@
           note
         };
 
-        state.transactions.unshift(newTx);
+        if (isEdit) {
+          const idx = state.transactions.findIndex(t => t.id === state.editingId);
+          if (idx !== -1) state.transactions[idx] = txObj;
+          exitEditMode();
+        } else {
+          state.transactions.unshift(txObj);
+        }
+
         saveTransactions();
         updateKPIs();
         renderTransactions();
 
-        if (isAppsScript()) {
-          google.script.run
-            .withSuccessHandler(() => showToast('Tersimpan ke Google Sheets!'))
-            .withFailureHandler(err => showToast('Gagal simpan ke Sheets: ' + (err.message || err), 'error'))
-            .simpanTransaksi(newTx);
-        } else {
-          showToast('Transaksi dicatat! Mengirim ke Google Sheets...', 'info');
-          fetch(WEB_APP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(newTx)
-          })
-            .then(() => showToast('Terkirim ke Google Sheets!'))
-            .catch(() => showToast('Tersimpan lokal (offline).', 'info'));
-        }
+        syncToSheets(
+          { action: isEdit ? 'update' : 'create', ...txObj },
+          isEdit ? 'Perubahan tersimpan & tersinkron!' : 'Terkirim ke Google Sheets!'
+        );
 
         document.getElementById('tx-qty').value = '1';
         document.getElementById('tx-note').value = '';
@@ -1357,12 +1418,21 @@
         if (action === 'delete') {
           openConfirmModal('Hapus Transaksi', `Hapus catatan "${tx.variantName} (${tx.sizeLabel})"?`, () => {
             state.transactions = state.transactions.filter(item => item.id !== id);
+            if (state.editingId === id) resetFormSelections();
             saveTransactions();
             updateKPIs();
             renderTransactions();
-            showToast('Transaksi dihapus.', 'info');
+            syncToSheets({ action: 'delete', id }, 'Transaksi dihapus & tersinkron!');
           });
-        } else if (action === 'duplicate') {
+        } else if (action === 'edit' || action === 'duplicate') {
+          if (action === 'edit') {
+            state.editingId = tx.id;
+            document.getElementById('form-title').textContent = 'Edit Transaksi';
+            document.getElementById('submit-label').textContent = 'Simpan Perubahan';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+          } else {
+            exitEditMode();
+          }
           document.getElementById('tx-date').value = tx.date;
           state.selectedVariant = VARIANTS.find(v => v.id === tx.variantId) || null;
           state.selectedSize = PACKAGING_SIZES.find(s => s.id === tx.sizeId) || null;
@@ -1374,7 +1444,8 @@
           renderSizes();
           renderBases();
           updatePreview();
-          showToast('Data disalin ke formulir.', 'info');
+          document.getElementById('sec-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast(action === 'edit' ? 'Mode edit aktif. Ubah data lalu klik Simpan Perubahan.' : 'Data disalin ke formulir.', 'info');
         }
       });
 
@@ -1387,10 +1458,11 @@
         if (state.transactions.length === 0) { showToast('Riwayat transaksi sudah kosong.', 'info'); return; }
         openConfirmModal('Hapus Semua Transaksi', `Semua (${state.transactions.length}) catatan transaksi akan dihapus permanen.`, () => {
           state.transactions = [];
+          resetFormSelections();
           saveTransactions();
           updateKPIs();
           renderTransactions();
-          showToast('Semua transaksi telah dihapus.', 'info');
+          syncToSheets({ action: 'clear' }, 'Semua transaksi dihapus & tersinkron!');
         });
       });
 
