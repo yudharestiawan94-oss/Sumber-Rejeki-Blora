@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pencatatan Transaksi Kansai Paint</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 20% 85%, rgba(168, 85, 247, 0.28) 0%, transparent 48%),
+        linear-gradient(145deg, #c7d2e6 0%, #dce3f0 48%, #c3dce4 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px 12px 92px;
+    }
+    @media (min-width: 640px) {
+      body { padding: 24px 24px 100px; }
+    }
+    button, input, select { font-family: inherit; }
+
+    /* Outer Glass Shell */
+    .glass-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.12),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9),
+        -8px 0 30px rgba(139, 92, 246, 0.14),
+        8px 0 30px rgba(6, 182, 212, 0.14);
+      padding: 20px 16px;
+    }
+    @media (min-width: 640px) {
+      .glass-shell { padding: 28px; }
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-neon {
+      width: 50px; height: 50px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow:
+        0 0 18px rgba(139, 92, 246, 0.55),
+        inset 0 0 12px rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #475569;
+      margin: 0 0 2px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.15;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 18px;
+      font-size: 13px; font-weight: 700;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    }
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-cyan {
+      background: linear-gradient(135deg, #2dd4bf, #06b6d4);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.38), inset 0 1px 1px rgba(255,255,255,0.6);
+    }
+    .pill-cyan:hover { filter: brightness(1.05); }
+    .pill-glass {
+      background: rgba(255, 255, 255, 0.52);
+      color: #be123c;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .pill-glass:hover { background: rgba(255, 255, 255, 0.78); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #06b6d4 100%);
+      color: #ffffff;
+      font-size: 14px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 24px rgba(109, 40, 217, 0.35),
+        0 4px 14px rgba(6, 182, 212, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid; grid-template-columns: 1fr; gap: 14px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.46);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      border-radius: 22px;
+      box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+    .kpi-card {
+      padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .kpi-label {
+      margin: 0; font-size: 11px; font-weight: 700;
+      color: #475569; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .kpi-value { margin: 4px 0 0; font-size: 24px; font-weight: 800; color: #0f172a; }
+    .kpi-value.emerald { color: #047857; }
+    .kpi-orb {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.8);
+      color: #ffffff;
+    }
+    .orb-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
+    .orb-cyan { background: linear-gradient(135deg, #2dd4bf, #06b6d4); box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35); }
+    .orb-emerald { background: linear-gradient(135deg, #34d399, #059669); box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35); }
+
+    /* Workspace 2-col */
+    .workspace-grid { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 1024px) {
+      .workspace-grid { grid-template-columns: 5fr 7fr; }
+    }
+    .panel { padding: 20px; }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .link-btn {
+      background: rgba(255,255,255,0.55);
+      border: 1px solid rgba(255,255,255,0.8);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: #475569;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .link-btn:hover { background: rgba(255,255,255,0.85); color: #0f172a; }
+    .link-btn.accent { color: #6d28d9; }
+
+    /* Form Controls */
+    .form-stack { display: flex; flex-direction: column; gap: 18px; }
+    .field-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .field-label { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .field-label-sm { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      color: #0f172a;
+      outline: none;
+      transition: all 0.15s;
+    }
+    .input:focus {
+      background: rgba(255, 255, 255, 0.9);
+      border-color: #8b5cf6;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
+    /* Badges */
+    .badge {
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.75);
+    }
+    .badge-violet { background: rgba(139, 92, 246, 0.16); color: #5b21b6; }
+    .badge-cyan { background: rgba(6, 182, 212, 0.16); color: #0e7490; }
+    .badge-slate { background: rgba(255, 255, 255, 0.65); color: #334155; }
+    .badge-date { background: rgba(255, 255, 255, 0.78); color: #475569; }
+    .hidden { display: none !important; }
+
+    /* Category Tabs */
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .cat-tab {
+      padding: 5px 12px;
+      font-size: 12px; font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.75);
+      background: rgba(255,255,255,0.52); color: #334155;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .cat-tab:hover { background: rgba(255,255,255,0.82); }
+    .cat-tab.active {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.35);
+    }
+
+    /* Clickable Grids */
+    .variant-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      max-height: 230px; overflow-y: auto; padding: 2px 4px 4px 2px;
+    }
+    .chip-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.56);
+      color: #1e293b;
+      cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 4px;
+      transition: all 0.15s;
+    }
+    .chip-btn:hover { background: rgba(255, 255, 255, 0.82); border-color: #c4b5fd; }
+    .chip-btn:active { transform: scale(0.97); }
+    .chip-btn.selected {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.35);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .chip-title { font-size: 12px; line-height: 1.35; }
+    .chip-sub { font-size: 10px; color: #64748b; }
+    .chip-btn.selected .chip-sub { color: #ede9fe; }
+
+    .size-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .size-grid { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 1024px) { .size-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .size-btn {
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.56);
+      color: #1e293b;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .size-btn:hover { background: rgba(255, 255, 255, 0.85); border-color: #67e8f9; }
+    .size-btn.selected {
+      background: linear-gradient(135deg, #2dd4bf, #06b6d4);
+      border-color: rgba(255, 255, 255, 0.9);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.38);
+    }
+    .size-label { font-size: 12px; font-weight: 700; }
+    .size-sub { font-size: 10px; color: #64748b; }
+    .size-btn.selected .size-sub { color: #ecfeff; }
+
+    .base-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .base-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.58);
+      color: #1e293b;
+      font-size: 12px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .base-btn:hover { background: rgba(255, 255, 255, 0.88); }
+    .base-btn.selected {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border-color: rgba(255, 255, 255, 0.9);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.85); }
+
+    /* Qty & Price */
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.6); }
+    @media (min-width: 640px) { .two-col { grid-template-columns: 1fr 1fr; } }
+
+    .qty-wrap { display: flex; align-items: center; }
+    .qty-btn {
+      width: 40px; height: 40px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      color: #0f172a; font-weight: 800; font-size: 16px;
+      cursor: pointer;
+    }
+    .qty-btn:hover { background: rgba(255, 255, 255, 0.95); }
+    .qty-btn.left { border-radius: 14px 0 0 14px; border-right: none; }
+    .qty-btn.right { border-radius: 0 14px 14px 0; border-left: none; }
+    .qty-input {
+      width: 100%; height: 40px; text-align: center;
+      font-size: 14px; font-weight: 700;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.85);
+      color: #0f172a; outline: none;
+    }
+
+    .summary-bar {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #334155;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .summary-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .summary-total { font-weight: 800; color: #5b21b6; flex-shrink: 0; font-size: 13px; }
+
+    /* Filters */
+    .filter-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 640px) { .filter-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Transaction List */
+    .tx-list { display: flex; flex-direction: column; gap: 12px; }
+    .tx-item {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.58);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s, background-color 0.15s;
+    }
+    @media (min-width: 640px) { .tx-item { flex-direction: row; align-items: center; } }
+    .tx-item:hover { background: rgba(255, 255, 255, 0.82); }
+    .tx-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .tx-title { margin: 0; font-size: 14px; font-weight: 800; color: #0f172a; }
+    .tx-note { margin: 2px 0 0; font-size: 12px; color: #475569; }
+    .tx-right {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.7); flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .tx-right { justify-content: flex-end; padding-top: 0; border-top: none; text-align: right; }
+    }
+    .tx-qty { font-size: 12px; color: #475569; font-weight: 500; }
+    .tx-sub { font-size: 14px; font-weight: 800; color: #0f172a; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 8px; border-radius: 10px;
+      color: #475569; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover { background: #8b5cf6; color: #ffffff; }
+    .icon-btn.del:hover { background: #e11d48; color: #ffffff; }
+
+    .empty-state {
+      text-align: center; padding: 48px 16px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+    }
+    .empty-icon {
+      width: 50px; height: 50px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75); color: #6d28d9;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 12px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.18);
+    }
+
+    /* Floating Bottom Glass Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.15),
+        -6px 0 20px rgba(139, 92, 246, 0.25),
+        6px 0 20px rgba(6, 182, 212, 0.25);
+    }
+    .bottom-dock::-webkit-scrollbar { display: none; }
+    .dock-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    @media (min-width: 640px) {
+      .bottom-dock { gap: 10px; padding: 8px 14px; }
+      .dock-btn { height: 40px; padding: 0 14px; font-size: 12px; gap: 6px; }
+    }
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.65); color: #0f172a; }
+    .dock-btn.active {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 4px 14px rgba(109, 40, 217, 0.4);
+    }
+
+    /* Toast & Modal */
+    .toast-container {
+      position: fixed; top: 16px; right: 16px; z-index: 50;
+      display: flex; flex-direction: column; gap: 8px;
+      max-width: 340px; width: calc(100% - 32px); pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px; border-radius: 16px; color: #ffffff;
+      font-size: 13px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.45);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+      pointer-events: auto; transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.success { background: linear-gradient(135deg, #10b981, #059669); }
+    .toast.error { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+    .toast.info { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15,23,42,0.45);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      border-radius: 24px; padding: 24px;
+      max-width: 380px; width: 100%; border: 1.5px solid #ffffff;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+    .modal-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .modal-icon {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: #ffe4e6; color: #e11d48;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+    /* Report Meta Card */
+    .pill-violet {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(109, 40, 217, 0.35), inset 0 1px 1px rgba(255,255,255,0.55);
+    }
+    .pill-violet:hover { filter: brightness(1.06); }
+    .report-card { padding: 16px 18px; margin-bottom: 18px; }
+    .report-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .report-grid { grid-template-columns: 1fr 1fr 1.2fr; } }
+    .period-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+
+    /* Print Header (hidden on screen) */
+    .print-only-header { display: none; }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; color: #0f172a !important; }
+      .glass-shell {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .app-header, #sec-input, #report-meta-card, .filter-grid, .bottom-dock, .toast-container, .modal-backdrop, .icon-btn, .kpi-orb {
+        display: none !important;
+      }
+      .print-only-header {
+        display: block !important;
+        border-bottom: 2px solid #0f172a;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .print-only-header h2 { margin: 0 0 8px; font-size: 18px; color: #0f172a; }
+      .print-meta-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .print-meta-table td { padding: 2px 8px 2px 0; }
+      .kpi-grid { margin-bottom: 16px !important; gap: 10px !important; }
+      .glass-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        border-radius: 10px !important;
+      }
+      .workspace-grid { display: block !important; }
+      #sec-history { padding: 14px !important; }
+      .tx-item {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .badge { border: 1px solid #cbd5e1 !important; background: #f8fafc !important; color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <h3 id="modal-title" style="margin:0;font-size:16px;font-weight:800;color:#0f172a;">Konfirmasi</h3>
+      </div>
+      <p id="modal-message" style="margin:0;font-size:14px;color:#475569;">Apakah Anda yakin ingin melanjutkan?</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="pill-btn pill-glass" style="color:#334155;">Batal</button>
+        <button id="modal-confirm" type="button" class="pill-btn" style="background:linear-gradient(135deg,#f43f5e,#e11d48);color:#fff;">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-neon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
+        </div>
+        <div>
+          <p class="brand-eyebrow">Kansai Tinting Log</p>
+          <h1>Transaksi Cat Kansai</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-print-pdf" type="button" class="pill-btn pill-violet">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          <span>Cetak PDF</span>
+        </button>
+        <button id="btn-export-csv" type="button" class="pill-btn pill-cyan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>Export CSV</span>
+        </button>
+        <button id="btn-clear-all" type="button" class="pill-btn pill-glass">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span>Hapus Semua</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="print-report-header" class="print-only-header">
+      <h2>Laporan Transaksi Cat Kansai</h2>
+      <table class="print-meta-table">
+        <tr><td style="width:90px;font-weight:700;">Nama SC</td><td>: <span id="print-sc">-</span></td></tr>
+        <tr><td style="font-weight:700;">Toko</td><td>: <span id="print-toko">-</span></td></tr>
+        <tr><td style="font-weight:700;">Periode</td><td>: <span id="print-periode">-</span></td></tr>
+      </table>
+    </div>
+
+    <section id="report-meta-card" class="glass-card report-card">
+      <div class="report-grid">
+        <div>
+          <label for="report-sc" class="field-label-sm">Nama SC</label>
+          <input id="report-sc" type="text" placeholder="Masukkan nama SC..." class="input" />
+        </div>
+        <div>
+          <label for="report-toko" class="field-label-sm">Toko</label>
+          <input id="report-toko" type="text" placeholder="Masukkan nama toko..." class="input" />
+        </div>
+        <div>
+          <label for="report-month" class="field-label-sm">Periode (Bulan &amp; Tahun)</label>
+          <div class="period-wrap">
+            <select id="report-month" class="input">
+              <option value="Januari">Januari</option>
+              <option value="Februari">Februari</option>
+              <option value="Maret">Maret</option>
+              <option value="April">April</option>
+              <option value="Mei">Mei</option>
+              <option value="Juni">Juni</option>
+              <option value="Juli">Juli</option>
+              <option value="Agustus">Agustus</option>
+              <option value="September">September</option>
+              <option value="Oktober">Oktober</option>
+              <option value="November">November</option>
+              <option value="Desember">Desember</option>
+            </select>
+            <select id="report-year" class="input" aria-label="Tahun Periode"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="glass-card kpi-card">
+        <div>
+          <p class="kpi-label">Total Transaksi</p>
+          <p id="kpi-count" class="kpi-value">0</p>
+        </div>
+        <div class="kpi-orb orb-violet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+        </div>
+      </div>
+
+      <div class="glass-card kpi-card">
+        <div>
+          <p class="kpi-label">Total Kemasan / Unit</p>
+          <p id="kpi-qty" class="kpi-value">0</p>
+        </div>
+        <div class="kpi-orb orb-cyan">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        </div>
+      </div>
+
+      <div class="glass-card kpi-card">
+        <div>
+          <p class="kpi-label">Total Nominal</p>
+          <p id="kpi-total" class="kpi-value emerald">Rp 0</p>
+        </div>
+        <div class="kpi-orb orb-emerald">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section id="sec-input" class="glass-card panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+            Input Transaksi Baru
+          </h2>
+          <button id="btn-reset-form" type="button" class="link-btn">Reset Pilihan</button>
+        </div>
+
+        <form id="tx-form" class="form-stack">
+          <div>
+            <div class="field-head">
+              <label for="tx-date" class="field-label">1. Tanggal Transaksi</label>
+              <button id="btn-today" type="button" class="link-btn accent">Hari Ini</button>
+            </div>
+            <input id="tx-date" type="date" required class="input" />
+          </div>
+
+          <div>
+            <div class="field-head">
+              <span class="field-label">2. Pilih Varian Cat</span>
+              <span id="selected-variant-badge" class="badge badge-violet hidden"></span>
+            </div>
+            <div id="category-tabs" class="cat-tabs"></div>
+            <div id="variant-grid" class="variant-grid"></div>
+          </div>
+
+          <div>
+            <div class="field-head">
+              <span class="field-label">3. Pilih Kemasan</span>
+              <span id="selected-size-badge" class="badge badge-cyan hidden"></span>
+            </div>
+            <div id="size-grid" class="size-grid"></div>
+          </div>
+
+          <div>
+            <div class="field-head">
+              <span class="field-label">4. Pilih Base</span>
+              <span style="font-size:11px;font-weight:600;color:#64748b;">Klik untuk memilih</span>
+            </div>
+            <div id="base-grid" class="base-grid"></div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label for="tx-qty" class="field-label-sm">Jumlah (Unit)</label>
+              <div class="qty-wrap">
+                <button id="qty-minus" type="button" class="qty-btn left">-</button>
+                <input id="tx-qty" type="number" min="1" value="1" class="qty-input" />
+                <button id="qty-plus" type="button" class="qty-btn right">+</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="tx-price" class="field-label-sm">Harga Satuan (Rp, Opsional)</label>
+              <input id="tx-price" type="number" min="0" step="500" placeholder="0" class="input" style="height:40px;padding:0 12px;" />
+            </div>
+          </div>
+
+          <div>
+            <label for="tx-note" class="field-label-sm">Kode Warna / Catatan (Opsional)</label>
+            <input id="tx-note" type="text" placeholder="Contoh: Kode warna / nama pembeli..." class="input" />
+          </div>
+
+          <div class="summary-bar">
+            <div id="selection-summary" class="summary-text">Belum ada item dipilih</div>
+            <div id="subtotal-preview" class="summary-total">Rp 0</div>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Simpan Transaksi</span>
+          </button>
+        </form>
+      </section>
+
+      <section id="sec-history" class="glass-card panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0891b2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="21" y1="6" y2="6"/><line x1="10" x2="21" y1="12" y2="12"/><line x1="10" x2="21" y1="18" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+            Riwayat Transaksi
+          </h2>
+          <span id="filtered-count" style="font-size:12px;font-weight:700;color:#475569;">0 transaksi</span>
+        </div>
+
+        <div class="filter-grid">
+          <input id="filter-search" type="text" placeholder="Cari varian / catatan..." class="input" />
+          <select id="filter-base" class="input">
+            <option value="">Semua Base</option>
+            <option value="Accent">Accent</option>
+            <option value="Ultra Scents">Ultra Scents</option>
+            <option value="Ultra Pastel">Ultra Pastel</option>
+            <option value="Pastel">Pastel</option>
+            <option value="Deep">Deep</option>
+            <option value="Ready Mix">Ready Mix</option>
+          </select>
+          <input id="filter-date" type="date" class="input" />
+        </div>
+
+        <div id="tx-list-container" class="tx-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating Glass Dock -->
+  <nav class="bottom-dock" aria-label="Navigasi cepat">
+    <button id="dock-input" type="button" class="dock-btn active">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+      <span>Input</span>
+    </button>
+    <button id="dock-history" type="button" class="dock-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span>Riwayat</span>
+    </button>
+    <button id="dock-today" type="button" class="dock-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+      <span>Hari Ini</span>
+    </button>
+    <button id="dock-print" type="button" class="dock-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+      <span>PDF</span>
+    </button>
+    <button id="dock-export" type="button" class="dock-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      <span>CSV</span>
+    </button>
+  </nav>
+
+  <script>
+    const VARIANTS = [
+      { id: 'diamond-shield', name: 'Kansai Diamond Shield 12-in-1', category: 'Eksterior' },
+      { id: 'splash', name: 'Kansai Splash', category: 'Eksterior' },
+      { id: 'property-eksterior', name: 'Kansai Property Eksterior', category: 'Eksterior' },
+      { id: 'pearl-sheen', name: 'Kansai Pearl Sheen Anti Virus', category: 'Interior' },
+      { id: 'rubymatt', name: 'Kansai Rubymatt', category: 'Interior' },
+      { id: 'ecoclean', name: 'Kansai EcoClean', category: 'Interior' },
+      { id: 'property-interior', name: 'Kansai Property Interior', category: 'Interior' },
+      { id: 'tropic', name: 'Kansai Tropic', category: 'Interior' },
+      { id: 'ok-100', name: 'OK-100', category: 'Interior' },
+      { id: 'ftalit', name: 'Kansai Ftalit', category: 'Kayu & Besi' },
+      { id: 'ftalit-duo', name: 'Kansai Ftalit Duo', category: 'Kayu & Besi' },
+      { id: 'property-gloss', name: 'Kansai Property Gloss', category: 'Kayu & Besi' },
+      { id: 'splash-glimmer', name: 'Kansai Splash Glimmer', category: 'Special' },
+      { id: 'anti-mosquito', name: 'Kansai Anti-Mosquito', category: 'Special' },
+      { id: 'rain-block', name: 'Kansai Rain Block', category: 'Special' }
+    ];
+
+    const CATEGORIES = ['Semua', 'Eksterior', 'Interior', 'Kayu & Besi', 'Special'];
+
+    const PACKAGING_SIZES = [
+      { id: '0.8', label: '0,8 L', sub: 'Liter' },
+      { id: '0.9', label: '0,9 L', sub: 'Liter' },
+      { id: '2.5L', label: '2,5 L', sub: 'Liter' },
+      { id: '20L', label: '20 L', sub: 'Liter' },
+      { id: '1kg', label: '1 kg', sub: 'Kilogram' },
+      { id: '5kg', label: '5 kg', sub: 'Kilogram' },
+      { id: '18kg', label: '18 kg', sub: 'Kilogram' },
+      { id: '20kg', label: '20 kg', sub: 'Kilogram' },
+      { id: '25kg', label: '25 kg', sub: 'Kilogram' }
+    ];
+
+    const BASES = [
+      { id: 'Accent', label: 'Accent', color: '#f43f5e' },
+      { id: 'Ultra Scents', label: 'Ultra Scents', color: '#8b5cf6' },
+      { id: 'Ultra Pastel', label: 'Ultra Pastel', color: '#7dd3fc' },
+      { id: 'Pastel', label: 'Pastel', color: '#6ee7b7' },
+      { id: 'Deep', label: 'Deep', color: '#1e293b' },
+      { id: 'Ready Mix', label: 'Ready Mix', color: '#f59e0b' }
+    ];
+
+    const STORAGE_KEY = 'kansai_transactions_v1';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwK6iy3qX2_pRevIj5QtfL0jNPkqGtxEWEnqA6Urm7dAIx2UiNRDWfUd4VWJctGnRopWg/exec';
+
+    const state = {
+      activeCategory: 'Semua',
+      selectedVariant: null,
+      selectedSize: null,
+      selectedBase: null,
+      transactions: [],
+      filters: { search: '', base: '', date: '' },
+      pendingConfirmAction: null
+    };
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatDateIndo(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+    }
+
+    function isAppsScript() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function loadTransactions() {
+      if (isAppsScript()) {
+        google.script.run
+          .withSuccessHandler(rows => {
+            if (Array.isArray(rows)) {
+              state.transactions = rows.map((r, i) => ({ ...r, id: r.id || ('gs_' + i + '_' + Date.now()) }));
+              updateKPIs();
+              renderTransactions();
+            }
+          })
+          .ambilSemuaTransaksi();
+        return;
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.transactions = parsed;
+        }
+      } catch (e) {
+        state.transactions = [];
+      }
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
+      } catch (e) {}
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 200);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      state.pendingConfirmAction = onConfirm;
+      document.getElementById('confirm-modal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.remove('open');
+      state.pendingConfirmAction = null;
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.activeCategory === cat;
+        return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-tab ${active ? 'active' : ''}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function renderVariants() {
+      const container = document.getElementById('variant-grid');
+      const badge = document.getElementById('selected-variant-badge');
+      const filtered = state.activeCategory === 'Semua'
+        ? VARIANTS
+        : VARIANTS.filter(v => v.category === state.activeCategory);
+
+      container.innerHTML = filtered.map(v => {
+        const isSelected = state.selectedVariant && state.selectedVariant.id === v.id;
+        return `
+          <button type="button" data-variant-id="${escapeHtml(v.id)}" class="chip-btn ${isSelected ? 'selected' : ''}">
+            <span class="chip-title">${escapeHtml(v.name)}</span>
+            <span class="chip-sub">${escapeHtml(v.category)}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (state.selectedVariant) {
+        badge.textContent = state.selectedVariant.name;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderSizes() {
+      const container = document.getElementById('size-grid');
+      const badge = document.getElementById('selected-size-badge');
+      container.innerHTML = PACKAGING_SIZES.map(s => {
+        const isSelected = state.selectedSize && state.selectedSize.id === s.id;
+        return `
+          <button type="button" data-size-id="${escapeHtml(s.id)}" class="size-btn ${isSelected ? 'selected' : ''}">
+            <div class="size-label">${escapeHtml(s.label)}</div>
+            <div class="size-sub">${escapeHtml(s.sub)}</div>
+          </button>
+        `;
+      }).join('');
+
+      if (state.selectedSize) {
+        badge.textContent = state.selectedSize.label;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderBases() {
+      const container = document.getElementById('base-grid');
+      container.innerHTML = BASES.map(b => {
+        const isSelected = state.selectedBase === b.id;
+        return `
+          <button type="button" data-base-id="${escapeHtml(b.id)}" class="base-btn ${isSelected ? 'selected' : ''}">
+            <span class="dot" style="background:${b.color};"></span>
+            <span>${escapeHtml(b.label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updatePreview() {
+      const summaryEl = document.getElementById('selection-summary');
+      const subtotalEl = document.getElementById('subtotal-preview');
+      const qty = Math.max(1, parseInt(document.getElementById('tx-qty').value, 10) || 1);
+      const price = Math.max(0, parseInt(document.getElementById('tx-price').value, 10) || 0);
+
+      const parts = [];
+      if (state.selectedVariant) parts.push(state.selectedVariant.name);
+      if (state.selectedSize) parts.push(state.selectedSize.label);
+      if (state.selectedBase) parts.push(`Base ${state.selectedBase}`);
+
+      summaryEl.textContent = parts.length === 0 ? 'Belum ada item dipilih' : `${parts.join(' • ')} (x${qty})`;
+      subtotalEl.textContent = formatRupiah(qty * price);
+    }
+
+    function updateKPIs() {
+      const totalTx = state.transactions.length;
+      const totalQty = state.transactions.reduce((acc, t) => acc + (Number(t.qty) || 0), 0);
+      const totalNominal = state.transactions.reduce((acc, t) => acc + (Number(t.subtotal) || 0), 0);
+
+      document.getElementById('kpi-count').textContent = totalTx.toLocaleString('id-ID');
+      document.getElementById('kpi-qty').textContent = totalQty.toLocaleString('id-ID');
+      document.getElementById('kpi-total').textContent = formatRupiah(totalNominal);
+    }
+
+    function getFilteredTransactions() {
+      const q = state.filters.search.trim().toLowerCase();
+      const base = state.filters.base;
+      const date = state.filters.date;
+
+      return state.transactions.filter(tx => {
+        if (date && tx.date !== date) return false;
+        if (base && tx.base !== base) return false;
+        if (q) {
+          const hay = `${tx.variantName} ${tx.category} ${tx.sizeLabel} ${tx.base} ${tx.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('tx-list-container');
+      const countEl = document.getElementById('filtered-count');
+      const items = getFilteredTransactions();
+      countEl.textContent = `${items.length} transaksi`;
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+            </div>
+            <p style="margin:0;font-size:14px;font-weight:700;color:#0f172a;">Belum ada transaksi ditampilkan</p>
+            <p style="margin:4px 0 0;font-size:12px;color:#475569;">Pilih varian cat, kemasan, dan base di formulir untuk mencatat transaksi baru.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(tx => `
+        <div class="tx-item">
+          <div style="min-width:0;">
+            <div class="tx-badges">
+              <span class="badge badge-date">${escapeHtml(formatDateIndo(tx.date))}</span>
+              <span class="badge badge-violet">${escapeHtml(tx.category)}</span>
+              <span class="badge badge-cyan">${escapeHtml(tx.sizeLabel)}</span>
+              <span class="badge badge-slate">${escapeHtml(tx.base)}</span>
+            </div>
+            <h3 class="tx-title">${escapeHtml(tx.variantName)}</h3>
+            ${tx.note ? `<p class="tx-note">Catatan: ${escapeHtml(tx.note)}</p>` : ''}
+          </div>
+
+          <div class="tx-right">
+            <div>
+              <div class="tx-qty">${tx.qty} unit ${tx.price > 0 ? `@ ${formatRupiah(tx.price)}` : ''}</div>
+              <div class="tx-sub">${tx.subtotal > 0 ? formatRupiah(tx.subtotal) : '-'}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" data-action="duplicate" data-id="${escapeHtml(tx.id)}" title="Duplikat ke Form" class="icon-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Hapus Transaksi" class="icon-btn del">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      if (state.transactions.length === 0) {
+        showToast('Belum ada data transaksi untuk diexport.', 'info');
+        return;
+      }
+      const sc = document.getElementById('report-sc').value.trim() || '-';
+      const toko = document.getElementById('report-toko').value.trim() || '-';
+      const periode = `${document.getElementById('report-month').value} ${document.getElementById('report-year').value}`;
+      const headers = ['Nama SC', 'Toko', 'Periode', 'Tanggal', 'Kategori', 'Varian Produk', 'Kemasan', 'Base', 'Jumlah', 'Harga Satuan', 'Subtotal', 'Catatan'];
+      const rows = state.transactions.map(tx => [
+        sc, toko, periode, tx.date, tx.category, tx.variantName, tx.sizeLabel, tx.base, tx.qty, tx.price, tx.subtotal, tx.note || ''
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `transaksi-kansai-${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    function resetFormSelections() {
+      state.selectedVariant = null;
+      state.selectedSize = null;
+      state.selectedBase = null;
+      document.getElementById('tx-qty').value = '1';
+      document.getElementById('tx-price').value = '';
+      document.getElementById('tx-note').value = '';
+      renderVariants();
+      renderSizes();
+      renderBases();
+      updatePreview();
+    }
+
+    const REPORT_META_KEY = 'kansai_report_meta_v1';
+
+    function populateYears() {
+      const sel = document.getElementById('report-year');
+      const curYear = new Date().getFullYear();
+      const years = [];
+      for (let y = curYear - 2; y <= curYear + 4; y++) years.push(y);
+      sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      sel.value = String(curYear);
+    }
+
+    function updatePrintHeader() {
+      const sc = document.getElementById('report-sc').value.trim() || '-';
+      const toko = document.getElementById('report-toko').value.trim() || '-';
+      const month = document.getElementById('report-month').value;
+      const year = document.getElementById('report-year').value;
+      document.getElementById('print-sc').textContent = sc;
+      document.getElementById('print-toko').textContent = toko;
+      document.getElementById('print-periode').textContent = `${month} ${year}`;
+    }
+
+    function saveReportMeta() {
+      try {
+        localStorage.setItem(REPORT_META_KEY, JSON.stringify({
+          sc: document.getElementById('report-sc').value,
+          toko: document.getElementById('report-toko').value,
+          month: document.getElementById('report-month').value,
+          year: document.getElementById('report-year').value
+        }));
+      } catch (e) {}
+      updatePrintHeader();
+    }
+
+    function loadReportMeta() {
+      const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      document.getElementById('report-month').value = months[now.getMonth()];
+      try {
+        const raw = localStorage.getItem(REPORT_META_KEY);
+        if (raw) {
+          const meta = JSON.parse(raw);
+          if (meta.sc) document.getElementById('report-sc').value = meta.sc;
+          if (meta.toko) document.getElementById('report-toko').value = meta.toko;
+          if (meta.month) document.getElementById('report-month').value = meta.month;
+          if (meta.year) document.getElementById('report-year').value = meta.year;
+        }
+      } catch (e) {}
+      updatePrintHeader();
+    }
+
+    function handlePrintPDF() {
+      updatePrintHeader();
+      window.print();
+    }
+
+    function init() {
+      populateYears();
+      loadReportMeta();
+      loadTransactions();
+      document.getElementById('tx-date').value = getTodayISO();
+
+      ['report-sc', 'report-toko', 'report-month', 'report-year'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', saveReportMeta);
+        el.addEventListener('change', saveReportMeta);
+      });
+      document.getElementById('btn-print-pdf').addEventListener('click', handlePrintPDF);
+      document.getElementById('dock-print').addEventListener('click', handlePrintPDF);
+
+      renderCategoryTabs();
+      renderVariants();
+      renderSizes();
+      renderBases();
+      updatePreview();
+      updateKPIs();
+      renderTransactions();
+
+      document.getElementById('category-tabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        state.activeCategory = btn.getAttribute('data-cat');
+        renderCategoryTabs();
+        renderVariants();
+      });
+
+      document.getElementById('variant-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-variant-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-variant-id');
+        state.selectedVariant = VARIANTS.find(v => v.id === id) || null;
+        renderVariants();
+        updatePreview();
+      });
+
+      document.getElementById('size-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-size-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-size-id');
+        state.selectedSize = PACKAGING_SIZES.find(s => s.id === id) || null;
+        renderSizes();
+        updatePreview();
+      });
+
+      document.getElementById('base-grid').addEventListener('click', e => {
+        const btn = e.target.closest('[data-base-id]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-base-id');
+        state.selectedBase = state.selectedBase === id ? null : id;
+        renderBases();
+        updatePreview();
+      });
+
+      document.getElementById('qty-minus').addEventListener('click', () => {
+        const input = document.getElementById('tx-qty');
+        input.value = Math.max(1, (parseInt(input.value, 10) || 1) - 1);
+        updatePreview();
+      });
+
+      document.getElementById('qty-plus').addEventListener('click', () => {
+        const input = document.getElementById('tx-qty');
+        input.value = Math.max(1, (parseInt(input.value, 10) || 1) + 1);
+        updatePreview();
+      });
+
+      document.getElementById('tx-qty').addEventListener('input', updatePreview);
+      document.getElementById('tx-price').addEventListener('input', updatePreview);
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        document.getElementById('tx-date').value = getTodayISO();
+      });
+
+      document.getElementById('btn-reset-form').addEventListener('click', resetFormSelections);
+
+      document.getElementById('tx-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const date = document.getElementById('tx-date').value;
+        if (!date) { showToast('Silakan pilih tanggal transaksi.', 'error'); return; }
+        if (!state.selectedVariant) { showToast('Silakan klik salah satu varian cat terlebih dahulu.', 'error'); return; }
+        if (!state.selectedSize) { showToast('Silakan klik salah satu ukuran kemasan.', 'error'); return; }
+        if (!state.selectedBase) {
+          showToast('Silakan pilih Base cat (termasuk Ready Mix).', 'error');
+          return;
+        }
+
+        const qty = Math.max(1, parseInt(document.getElementById('tx-qty').value, 10) || 1);
+        const price = Math.max(0, parseInt(document.getElementById('tx-price').value, 10) || 0);
+        const note = document.getElementById('tx-note').value.trim();
+
+        const sc = document.getElementById('report-sc').value.trim() || '-';
+        const toko = document.getElementById('report-toko').value.trim() || '-';
+        const periode = `${document.getElementById('report-month').value} ${document.getElementById('report-year').value}`;
+
+        const newTx = {
+          id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          sc,
+          toko,
+          periode,
+          date,
+          variantId: state.selectedVariant.id,
+          variantName: state.selectedVariant.name,
+          category: state.selectedVariant.category,
+          sizeId: state.selectedSize.id,
+          sizeLabel: state.selectedSize.label,
+          base: state.selectedBase,
+          qty,
+          price,
+          subtotal: qty * price,
+          note
+        };
+
+        state.transactions.unshift(newTx);
+        saveTransactions();
+        updateKPIs();
+        renderTransactions();
+
+        if (isAppsScript()) {
+          google.script.run
+            .withSuccessHandler(() => showToast('Tersimpan ke Google Sheets!'))
+            .withFailureHandler(err => showToast('Gagal simpan ke Sheets: ' + (err.message || err), 'error'))
+            .simpanTransaksi(newTx);
+        } else {
+          showToast('Transaksi dicatat! Mengirim ke Google Sheets...', 'info');
+          fetch(WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(newTx)
+          })
+            .then(() => showToast('Terkirim ke Google Sheets!'))
+            .catch(() => showToast('Tersimpan lokal (offline).', 'info'));
+        }
+
+        document.getElementById('tx-qty').value = '1';
+        document.getElementById('tx-note').value = '';
+        updatePreview();
+      });
+
+      document.getElementById('tx-list-container').addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const tx = state.transactions.find(item => item.id === id);
+        if (!tx) return;
+
+        if (action === 'delete') {
+          openConfirmModal('Hapus Transaksi', `Hapus catatan "${tx.variantName} (${tx.sizeLabel})"?`, () => {
+            state.transactions = state.transactions.filter(item => item.id !== id);
+            saveTransactions();
+            updateKPIs();
+            renderTransactions();
+            showToast('Transaksi dihapus.', 'info');
+          });
+        } else if (action === 'duplicate') {
+          document.getElementById('tx-date').value = tx.date;
+          state.selectedVariant = VARIANTS.find(v => v.id === tx.variantId) || null;
+          state.selectedSize = PACKAGING_SIZES.find(s => s.id === tx.sizeId) || null;
+          state.selectedBase = BASES.some(b => b.id === tx.base) ? tx.base : null;
+          document.getElementById('tx-qty').value = tx.qty;
+          document.getElementById('tx-price').value = tx.price || '';
+          document.getElementById('tx-note').value = tx.note || '';
+          renderVariants();
+          renderSizes();
+          renderBases();
+          updatePreview();
+          showToast('Data disalin ke formulir.', 'info');
+        }
+      });
+
+      document.getElementById('filter-search').addEventListener('input', e => { state.filters.search = e.target.value; renderTransactions(); });
+      document.getElementById('filter-base').addEventListener('change', e => { state.filters.base = e.target.value; renderTransactions(); });
+      document.getElementById('filter-date').addEventListener('change', e => { state.filters.date = e.target.value; renderTransactions(); });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-clear-all').addEventListener('click', () => {
+        if (state.transactions.length === 0) { showToast('Riwayat transaksi sudah kosong.', 'info'); return; }
+        openConfirmModal('Hapus Semua Transaksi', `Semua (${state.transactions.length}) catatan transaksi akan dihapus permanen.`, () => {
+          state.transactions = [];
+          saveTransactions();
+          updateKPIs();
+          renderTransactions();
+          showToast('Semua transaksi telah dihapus.', 'info');
+        });
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        if (typeof state.pendingConfirmAction === 'function') state.pendingConfirmAction();
+        closeConfirmModal();
+      });
+
+      // Dock navigation actions
+      const dockInput = document.getElementById('dock-input');
+      const dockHistory = document.getElementById('dock-history');
+      dockInput.addEventListener('click', () => {
+        dockInput.classList.add('active');
+        dockHistory.classList.remove('active');
+        document.getElementById('sec-input').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      dockHistory.addEventListener('click', () => {
+        dockHistory.classList.add('active');
+        dockInput.classList.remove('active');
+        document.getElementById('sec-history').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('dock-today').addEventListener('click', () => {
+        const today = getTodayISO();
+        document.getElementById('tx-date').value = today;
+        showToast('Tanggal diatur ke hari ini.', 'info');
+      });
+      document.getElementById('dock-export').addEventListener('click', exportCSV);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
